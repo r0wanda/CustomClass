@@ -1,39 +1,30 @@
 import java.util.ArrayList;
 
 public class Sandwich {
-   private ArrayList<String> toppings;
+   private ArrayList<Topping> toppings;
    private int numberOfToppings;
-   private double weight;
-   private int calories;
-   private double protein;
    private String name;
+   private Topping wrapType;
    public Sandwich() {
       name = "BLT";
       toppings = new ArrayList();
-      toppings.add("bacon");
-      toppings.add("lettuce");
-      toppings.add("tomato");
-      weight = 0.75;
-      calories = 300;
-      protein = 12.5;
+      toppings.add(new Topping("bacon", 100, 8.2, 20.0));
+      toppings.add(new Topping("lettuce", 10, 0.0, 15.0));
+      toppings.add(new Topping("tomato", 25, 0.0, 17.0));
+      wrapType = new Topping("bread", 100, 2.5, 50.0);
       numberOfToppings = 3;
    }
-   public Sandwich(String name, ArrayList<String> toppings, int numberOfToppings, double weight, int calories, double protein) {
+   public Sandwich(String name, ArrayList<Topping> toppings, int numberOfToppings, Topping wrapType) {
       this.name = name;
       this.toppings = toppings;
       this.numberOfToppings = numberOfToppings;
-      this.weight = weight;
-      this.calories = calories;
-      this.protein = protein;
+      this.wrapType = wrapType;
    }
    // automatically initializes number of toppings & adds bread/wrap
-   public Sandwich(String name, ArrayList<String> toppings, double weight, int calories, double protein, boolean isWrap) {
+   public Sandwich(String name, ArrayList<Topping> toppings, boolean isWrap) {
       this.name = name;
       this.toppings = toppings;
       this.numberOfToppings = toppings.size();
-      this.weight = weight;
-      this.calories = calories;
-      this.protein = protein;
       if (isWrap) lettuceWrap();
       else addBread();
    }
@@ -44,16 +35,14 @@ public class Sandwich {
       name = n;
    }
    // adds topping to sandwich
-   public void addTopping(String name, double weight, int calories, double protein) {
-      addTopping(name, weight, calories, protein, toppings.size());
+   public void addTopping(Topping t) {
+      addTopping(t, toppings.size());
+      numberOfToppings++;
    }
-   public void addTopping(String name, double weight, int calories, double protein, int index) {
-      toppings.add(index, name);
-      this.weight += weight;
-      this.calories += calories;
-      this.protein += protein;
+   public void addTopping(Topping t, int index) {
+      toppings.add(index, t);
    }
-   public String getTopping(int index) {
+   public Topping getTopping(int index) {
       return toppings.get(index);
    }
    public boolean hasTopping(String name) {
@@ -62,44 +51,37 @@ public class Sandwich {
       }
       return false;
    }
-   // cut the sandwich in half, halfing calories, protein, weight
-   public void cutInHalf() {
-      calories /= 2;
-      protein /= 2;
-      weight /= 2;
-   }
    // return list of toppings
    public String getToppings() {
-      String str = "";
+      String str = wrapType.getName() + ", ";
       for (int i = 0; i < toppings.size(); i++) {
-         str += toppings.get(i);
-         if (i != toppings.size() - 1) str += ", ";
+         str += toppings.get(i).getName() + ", ";
       }
+      str += wrapType.getName();
       return str;
    }
    // return overview of sandwich
    public String sandwichInfo() {
+      ArrayList<Topping> arr = new ArrayList<>(toppings);
+      arr.add(wrapType);
+      arr.add(wrapType);
+      Topping t = Topping.tally(arr);
       String str = "sandwich: " + name + "\n";
-      str += "toppings: " + getToppings() + ", total " + numberOfToppings + "\n";
-      str += "weight: " + weight + ", calories: " + calories + ", protein: " + protein + "\n";
+      str += "ingredients: " + getToppings() + ", total toppings: " + numberOfToppings + "\n";
+      str += "weight: " + t.getWeight() + "g, calories: " + t.getCalories() + ", protein: " + t.getProtein() + "g\n";
+      return str;
    }
    // add bread on top and bottom
    public void addBread() {
-      toppings.add(0, "bread");
-      toppings.add("bread");
+      wrapType = new Topping("bread", 100, 2.5, 50.0);
    }
    // wrap in lettuce for a healthier alternative
    public void lettuceWrap() {
-      toppings.add(0, "lettuce");
-      toppings.add("lettuce");
+      wrapType = new Topping("lettuce", 10, 0.0, 15.0);
    }
    // grill (adds calories from oil)
    public void grill() {
-      if (toppings.get(0).equals("bread") && toppings.get(toppings.size() - 1).equals("bread")) {
-         toppings.set(0, "toast");
-         toppings.set(toppings.size() - 1, "toast");
-      }
-      calories += 75;
+      wrapType = new Topping(wrapType.getName(), wrapType.getCalories() + 75, wrapType.getProtein(), wrapType.getWeight());
    }
    public String toString() {
       return sandwichInfo();
