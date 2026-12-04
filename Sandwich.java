@@ -25,6 +25,7 @@ public class Sandwich {
       this.name = name;
       this.toppings = toppings;
       this.numberOfToppings = toppings.size();
+      this.wrapType = new Topping("", 0, 0.0, 0.0);
       if (isWrap) lettuceWrap();
       else addBread();
    }
